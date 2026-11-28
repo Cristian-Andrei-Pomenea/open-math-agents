@@ -51,7 +51,19 @@ jobs:
             echo "::endgroup::"
           done
           exit "$rc"
+      - name: Check integrated proof
+        working-directory: .oma/formal-conjectures
+        run: |
+          {
+            echo 'import Mathlib'
+            for source in "$GITHUB_WORKSPACE"/drafts/erdos423/*.lean "$GITHUB_WORKSPACE"/drafts/erdos423/integration/*.lean; do
+              printf '\nsection\n'
+              sed '/^import /d' "$source"
+              printf '\nend\n'
+            done
+          } > OMA423Integrated.lean
+          timeout 600 lake env lean OMA423Integrated.lean
       - name: Official reduction check
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           bash tools/check.sh reductions/Erdos423.erdos_423.variants.upper_bound.R1.H1.R1.lean
