@@ -98,7 +98,7 @@ theorem third_moment_of_tail {α : Type*} [DecidableEq α]
         ((S.filter (fun x => 2 ^ j ≤ r x)).card : ℝ) := by
       exact_mod_cast hc
     have ht := hK (2 ^ j) (by positivity)
-    rw [Nat.cast_pow, Nat.cast_ofNat] at ht
+    simp only [Nat.cast_pow, Nat.cast_ofNat] at ht
     simp only [Real.rpow_ofNat, sum_const, nsmul_eq_mul, mul_one]
     exact (mul_le_mul_of_nonneg_left hcR (by positivity)).trans ht
   have h := dyadic_weighted_of_layer_bound S r (fun _ => (1 : ℝ))
