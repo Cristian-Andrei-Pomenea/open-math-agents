@@ -30,13 +30,13 @@ theorem projection_count {α β : Type*} [DecidableEq α] [DecidableEq β]
         have hprod :
             C.filter (fun z => f z.1 = y) = (F y).product (F y) := by
           ext z
-          simp only [C, F, mem_filter, mem_product]
+          simp only [C, F, product_eq_sprod, mem_filter, mem_product]
           constructor
           · rintro ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
             exact ⟨⟨h₁, h₄⟩, h₂, h₃.symm.trans h₄⟩
           · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
             exact ⟨⟨⟨h₁, h₃⟩, h₂.trans h₄.symm⟩, h₂⟩
-        rw [hprod, card_product, pow_two]
+        rw [hprod, product_eq_sprod, card_product, pow_two]
   change X.card ^ 2 ≤ Y.card * C.card
   rw [hX, hC]
   simpa using sum_mul_sq_le_sq_mul_sq (R := ℕ) Y 1
@@ -66,8 +66,8 @@ theorem triple_projection (A P : Finset ℤ) :
     (z.1 - z.2.1, z.1 - z.2.2)
   have hf : ∀ z ∈ X, f z ∈ T := by
     intro z hz
-    simp only [X, mem_filter, mem_product] at hz
-    simp only [T, f, mem_filter, mem_product]
+    simp only [X, product_eq_sprod, mem_filter, mem_product] at hz
+    simp only [T, f, product_eq_sprod, mem_filter, mem_product]
     refine ⟨⟨hz.2.1, hz.2.2.1⟩, ?_⟩
     convert hz.2.2.2 using 1 <;> ring
   let C := (X.product X).filter (fun z => f z.1 = f z.2)
@@ -79,9 +79,10 @@ theorem triple_projection (A P : Finset ℤ) :
     intro z hz
     change z ∈ C at hz
     change g z ∈ W
-    simp only [C, X, f, mem_filter, mem_product, Prod.mk.injEq] at hz
-    simp only [W, g, mem_filter, mem_product]
-    omega
+    simp only [C, X, f, product_eq_sprod, mem_filter, mem_product, Prod.mk.injEq] at hz
+    simp only [W, g, product_eq_sprod, mem_filter, mem_product]
+    rcases hz with ⟨⟨⟨⟨ha,hb,hc⟩, _⟩, ⟨⟨hd,he,hf⟩, _⟩⟩, h₁, h₂⟩
+    exact ⟨⟨⟨ha,hd⟩, ⟨hb,he⟩, hc,hf⟩, by omega, by omega⟩
   have hgi : (↑C : Set ((ℤ × ℤ × ℤ) × (ℤ × ℤ × ℤ))).InjOn g := by
     rintro ⟨⟨a, b, c⟩, ⟨d, e, f'⟩⟩ _
       ⟨⟨a', b', c'⟩, ⟨d', e', f''⟩⟩ _ h
@@ -178,7 +179,7 @@ theorem good_triples (A P : Finset ℤ)
     · intro z hz
       change z ∈ B₁ at hz
       change ((z.1, z.2.1), z.2.2) ∈ B.product A
-      simp only [B₁, B, U, mem_filter, mem_product] at hz ⊢
+      simp only [B₁, B, U, product_eq_sprod, mem_filter, mem_product] at hz ⊢
       tauto
     · rintro ⟨a, b, c⟩ _ ⟨d, e, f⟩ _ h
       simp only [Prod.mk.injEq] at h ⊢
@@ -190,7 +191,7 @@ theorem good_triples (A P : Finset ℤ)
     · intro z hz
       change z ∈ B₂ at hz
       change ((z.1, z.2.2), z.2.1) ∈ B.product A
-      simp only [B₂, B, U, mem_filter, mem_product] at hz ⊢
+      simp only [B₂, B, U, product_eq_sprod, mem_filter, mem_product] at hz ⊢
       tauto
     · rintro ⟨a, b, c⟩ _ ⟨d, e, f⟩ _ h
       simp only [Prod.mk.injEq] at h ⊢
@@ -202,7 +203,7 @@ theorem good_triples (A P : Finset ℤ)
     · intro z hz
       change z ∈ B₃ at hz
       change ((z.2.1, z.2.2), z.1) ∈ B.product A
-      simp only [B₃, B, U, mem_filter, mem_product] at hz ⊢
+      simp only [B₃, B, U, product_eq_sprod, mem_filter, mem_product] at hz ⊢
       tauto
     · rintro ⟨a, b, c⟩ _ ⟨d, e, f⟩ _ h
       simp only [Prod.mk.injEq] at h ⊢
@@ -212,7 +213,7 @@ theorem good_triples (A P : Finset ℤ)
     simp only [mem_union, X, B₁, B₂, B₃, mem_filter, hz, true_and]
     tauto
   have hU : U.card = A.card ^ 3 := by
-    simp only [U, card_product]
+    simp only [U, product_eq_sprod, card_product]
     ring
   have hcount : A.card ^ 3 ≤ X.card + 3 * (B.card * A.card) := by
     have hu := card_le_card hcover
@@ -266,13 +267,13 @@ theorem popular_energy (A : Finset ℤ) :
               ({t} : Finset (ℤ × ℤ)).product
                 ((A.product A).filter (fun z => z.1 - z.2 = t.2 - t.1)) := by
           ext z
-          simp only [Q, mem_filter, mem_product, mem_singleton]
+          simp only [Q, product_eq_sprod, mem_filter, mem_product, mem_singleton]
           constructor
           · rintro ⟨⟨⟨_, hz⟩, h⟩, rfl⟩
             exact ⟨rfl, hz, h⟩
           · rintro ⟨rfl, hz, h⟩
             exact ⟨⟨⟨ht, hz⟩, h⟩, rfl⟩
-        rw [hprod, card_product, card_singleton, one_mul]
+        rw [hprod, product_eq_sprod, card_product, card_singleton, one_mul]
   have hQE : Q.card ≤ E.card := by
     refine card_le_card_of_injOn
       (fun z : (ℤ × ℤ) × (ℤ × ℤ) =>
@@ -280,8 +281,9 @@ theorem popular_energy (A : Finset ℤ) :
     · intro z hz
       change z ∈ Q at hz
       change ((z.2.1, z.1.2), (z.2.2, z.1.1)) ∈ E
-      simp only [Q, T, E, mem_filter, mem_product] at hz ⊢
-      omega
+      simp only [Q, T, E, product_eq_sprod, mem_filter, mem_product] at hz ⊢
+      rcases hz with ⟨⟨⟨⟨hp₁,hp₂⟩,_⟩,ha,hb⟩,he⟩
+      exact ⟨⟨⟨ha,hp₂⟩,hb,hp₁⟩,by omega⟩
     · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ _ ⟨⟨e, f⟩, ⟨g, h⟩⟩ _ heq
       simp only [Prod.mk.injEq] at heq ⊢
       tauto
@@ -400,10 +402,11 @@ theorem rectangle_count (A B T : Finset ℤ) :
     intro z hz
     change z ∈ Q at hz
     change g z ∈ W
-    simp only [Q, C, R, f, mem_filter, mem_product, Prod.mk.injEq] at hz
-    simp only [W, g, mem_filter, mem_product]
-    rcases hz with ⟨⟨⟨⟨⟨hb₁, _⟩, ha₁⟩, ⟨⟨_, _⟩, ha₂⟩⟩, he₁⟩,
-      ⟨⟨⟨hb₂, _⟩, ha₃⟩, ⟨⟨_, _⟩, ha₄⟩⟩, he₂⟩⟩, ht₁, ht₂⟩
+    simp only [Q, C, R, f, product_eq_sprod, mem_filter, mem_product, Prod.mk.injEq] at hz
+    simp only [W, g, product_eq_sprod, mem_filter, mem_product]
+    rcases hz with ⟨⟨hleft, hright⟩, ht₁, ht₂⟩
+    rcases hleft with ⟨⟨⟨⟨hb₁, _⟩, ha₁⟩, ⟨⟨_, _⟩, ha₂⟩⟩, he₁⟩
+    rcases hright with ⟨⟨⟨⟨hb₂, _⟩, ha₃⟩, ⟨⟨_, _⟩, ha₄⟩⟩, he₂⟩
     exact ⟨⟨⟨hb₁, hb₂⟩, ⟨ha₁, ha₃⟩, ha₂, ha₄⟩,
       by omega, by omega⟩
   have hgi : (↑Q : Set (((ℤ × ℤ) × (ℤ × ℤ)) ×
@@ -411,7 +414,7 @@ theorem rectangle_count (A B T : Finset ℤ) :
     rintro ⟨⟨⟨a,b⟩,⟨c,d⟩⟩,⟨⟨e,f'⟩,⟨h,i⟩⟩⟩ hx
       ⟨⟨⟨a',b'⟩,⟨c',d'⟩⟩,⟨⟨e',f''⟩,⟨h',i'⟩⟩⟩ hy he
     change _ ∈ Q at hx hy
-    simp only [Q, C, f, mem_filter, mem_product, Prod.mk.injEq] at hx hy
+    simp only [Q, C, f, product_eq_sprod, mem_filter, mem_product, Prod.mk.injEq] at hx hy
     simp only [g, Prod.mk.injEq] at he ⊢
     omega
   have hW : Q.card ≤ W.card := card_le_card_of_injOn g hg hgi
