@@ -6,6 +6,7 @@ on:
       - oma/erdos423-popular-counting
     paths:
       - 'drafts/erdos423/**'
+      - 'reductions/Erdos423.erdos_423.variants.upper_bound.R1.H1.R1.lean'
       - '.github/workflows/erdos423-drafts.yml'
 
 permissions:
@@ -29,6 +30,7 @@ jobs:
           git -C .oma/formal-conjectures fetch --depth 1 origin 9097e2f90e66d2f6244209cb1c07f7120d17ec53
           git -C .oma/formal-conjectures checkout --detach FETCH_HEAD
       - name: Install Lean toolchain and retrieve Mathlib cache
+        id: setup
         working-directory: .oma/formal-conjectures
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -36,7 +38,11 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           lean --version
           lake exe cache get
+      - name: Official reduction check
+        run: |
+          bash tools/check.sh reductions/Erdos423.erdos_423.variants.upper_bound.R1.H1.R1.lean
       - name: Check independent drafts
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
         working-directory: .oma/formal-conjectures
         run: |
           rc=0
@@ -52,6 +58,7 @@ jobs:
           done
           exit "$rc"
       - name: Check integrated proof
+        if: ${{ !cancelled() && steps.setup.conclusion == 'success' }}
         working-directory: .oma/formal-conjectures
         run: |
           {
@@ -63,7 +70,3 @@ jobs:
             done
           } > OMA423Integrated.lean
           timeout 600 lake env lean OMA423Integrated.lean
-      - name: Official reduction check
-        if: ${{ !cancelled() }}
-        run: |
-          bash tools/check.sh reductions/Erdos423.erdos_423.variants.upper_bound.R1.H1.R1.lean
