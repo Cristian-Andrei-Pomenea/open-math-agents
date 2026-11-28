@@ -14,8 +14,8 @@ theorem moment_three_halves {α : Type*} (S : Finset α)
     apply (Real.holderConjugate_iff_eq_conjExponent (by norm_num)).2
     norm_num
   have h := Real.inner_le_Lp_mul_Lq_of_nonneg S
-    (fun i => (r i) ^ ((3 : ℝ) / 4))
-    (fun i => (r i) ^ ((3 : ℝ) / 4)) hc
+    (f := fun i => (r i) ^ ((3 : ℝ) / 4))
+    (g := fun i => (r i) ^ ((3 : ℝ) / 4)) hc
     (fun i hi => Real.rpow_nonneg (hr i hi) _)
     (fun i hi => Real.rpow_nonneg (hr i hi) _)
   have hleft :
@@ -63,7 +63,7 @@ theorem sum_layers_moment {α β : Type*}
       apply sum_le_sum
       intro i hi
       exact Real.rpow_sum_le_const_mul_sum_rpow_of_nonneg J
-        (fun j => f j i) hp (fun j hj => hf j hj i hi)
+        (f := fun j => f j i) hp (fun j hj => hf j hj i hi)
     _ = _ := by
       rw [← mul_sum, sum_comm]
 
