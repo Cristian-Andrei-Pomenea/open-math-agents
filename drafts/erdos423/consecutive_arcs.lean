@@ -74,4 +74,73 @@ theorem consecutive_interiors_disjoint {α : Type*} [LinearOrder α]
     by_contra! hda
     exact hgap₂ ⟨a,ha,hca,hda⟩
 
+
+-- Tag each edge with its parent curve. The incidence count is at most
+-- the number of these edges plus the number of curves.
+theorem tagged_edge_count {L α : Type*} [LinearOrder α]
+    (C : Finset L) (S : L → Finset α) :
+    (∑ l ∈ C, (S l).card) ≤
+      (C.sigma (fun l => consecutivePairs (S l))).card + C.card := by
+  classical
+  calc
+    _ ≤ ∑ l ∈ C, ((consecutivePairs (S l)).card + 1) :=
+      sum_le_sum (fun l _ => consecutive_count_lower (S l))
+    _ = _ := by
+      rw [card_sigma, sum_add_distrib]
+      simp
+
+-- Connect the exact integer crossing inequality used in the upstream
+-- Erdős 1069 proof to a convex difference-set multiplicity estimate.
+-- The geometric construction has to establish the incidence and
+-- crossing hypotheses; the following step is purely finite arithmetic.
+theorem rich_tail_from_cubic_nat
+    (N b k q v l e c : ℕ)
+    (hN : 0 < N) (hk : 2 ≤ k) (hkN : k ≤ N) (hkb : k ≤ b)
+    (hV : v ≤ 2 * N * b) (hL : l ≤ N * q) (hC : c ≤ l^2)
+    (hI : N * k * q ≤ l + e)
+    (hcross : 12 * v ≤ e → e^3 ≤ 288 * v^2 * c) :
+    k^3 * q ≤ 9216 * N * b^2 := by
+  by_cases hq : q = 0
+  · simp [hq]
+  have h2 : 2 * (N * q) ≤ N * k * q := by
+    calc
+      _ = (N * 2) * q := by ring
+      _ ≤ _ := Nat.mul_le_mul_right q (Nat.mul_le_mul_left N hk)
+  have he : N * k * q ≤ 2 * e := by
+    nlinarith only [h2, hI, hL]
+  by_cases hd : 12 * v ≤ e
+  · have hpow := Nat.pow_le_pow_left he 3
+    have hc' : e^3 ≤ 1152 * N^4 * b^2 * q^2 := by
+      calc
+        _ ≤ 288 * v^2 * c := hcross hd
+        _ ≤ 288 * (2 * N * b)^2 * (N * q)^2 := by
+          exact Nat.mul_le_mul
+            (Nat.mul_le_mul_left 288 (Nat.pow_le_pow_left hV 2))
+            (hC.trans (Nat.pow_le_pow_left hL 2))
+        _ = _ := by ring
+    have hcancel : (N^3 * q^2) * (k^3 * q) ≤
+        (N^3 * q^2) * (9216 * N * b^2) := by
+      calc
+        _ = (N * k * q)^3 := by ring
+        _ ≤ (2 * e)^3 := hpow
+        _ = 8 * e^3 := by ring
+        _ ≤ 8 * (1152 * N^4 * b^2 * q^2) :=
+          Nat.mul_le_mul_left 8 hc'
+        _ = _ := by ring
+    exact Nat.le_of_mul_le_mul_left hcancel (by positivity)
+  · have hsmall : N * (k * q) ≤ N * (48 * b) := by
+      calc
+        _ = N * k * q := by ring
+        _ ≤ 2 * e := he
+        _ ≤ 24 * v := by omega
+        _ ≤ 24 * (2 * N * b) := Nat.mul_le_mul_left 24 hV
+        _ = _ := by ring
+    have hkq := Nat.le_of_mul_le_mul_left hsmall hN
+    calc
+      k^3 * q = (k * k) * (k * q) := by ring
+      _ ≤ (N * b) * (48 * b) :=
+        Nat.mul_le_mul (Nat.mul_le_mul hkN hkb) hkq
+      _ = 48 * N * b^2 := by ring
+      _ ≤ _ := by nlinarith only [Nat.zero_le (N * b^2)]
+
 end Erdos423Draft
