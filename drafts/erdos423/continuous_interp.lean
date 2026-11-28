@@ -81,10 +81,10 @@ theorem linearInterp_strictMono (a : ℕ → ℝ) (ha : StrictMono a) :
     have hy1 : a j ≤ a j + (y - j) * (a (j + 1) - a j) := by
       linarith [mul_nonneg (sub_nonneg.mpr hj) hdj.le]
     exact lt_of_lt_of_le hx1 (hmid.trans hy1)
-  · subst j
+  · rw [← heq]
     have hh := mul_lt_mul_of_pos_right
       (show x - (i : ℝ) < y - i by linarith) hdi
-    linarith
+    exact add_lt_add_left hh _
 
 -- Integer shifts commute with interpolation.
 theorem linearInterp_shift_diff (a : ℕ → ℝ) (d : ℕ)
