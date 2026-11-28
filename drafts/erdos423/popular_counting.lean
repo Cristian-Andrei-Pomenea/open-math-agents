@@ -343,4 +343,85 @@ theorem mixed_energy_lower (A : Finset ℤ) :
       Nat.mul_le_mul_left _ hE
     _ = _ := by ring
 
+
+-- Common rectangle-counting argument for Proposition 6.1 and (6.6).
+-- R is the incidence relation b+t in A.  Two applications of the
+-- projection inequality give a fourth power of the number of incidences.
+-- The last collision injects into a mixed third-order energy count.
+theorem rectangle_count (A B T : Finset ℤ) :
+    let R := (B.product T).filter (fun z => z.1 + z.2 ∈ A)
+    let D := (A.product A).image (fun z => z.1 - z.2)
+    let U := (T.product T).filter (fun z => z.1 - z.2 ∈ D)
+    let W := ((B.product B).product ((A.product A).product (A.product A))).filter
+      (fun z => z.1.1 - z.1.2 = z.2.1.1 - z.2.1.2 ∧
+        z.1.1 - z.1.2 = z.2.2.1 - z.2.2.2)
+    R.card ^ 4 ≤ B.card ^ 2 * U.card * W.card := by
+  dsimp only
+  let R := (B.product T).filter (fun z => z.1 + z.2 ∈ A)
+  let D := (A.product A).image (fun z => z.1 - z.2)
+  let U := (T.product T).filter (fun z => z.1 - z.2 ∈ D)
+  let W := ((B.product B).product ((A.product A).product (A.product A))).filter
+    (fun z => z.1.1 - z.1.2 = z.2.1.1 - z.2.1.2 ∧
+      z.1.1 - z.1.2 = z.2.2.1 - z.2.2.2)
+  let C := (R.product R).filter (fun z => z.1.1 = z.2.1)
+  let f : (ℤ × ℤ) × (ℤ × ℤ) → ℤ × ℤ := fun z => (z.1.2, z.2.2)
+  let Q := (C.product C).filter (fun z => f z.1 = f z.2)
+  change R.card ^ 4 ≤ B.card ^ 2 * U.card * W.card
+  have hB : ∀ x ∈ R, x.1 ∈ B := by
+    intro x hx
+    exact (mem_product.mp (mem_filter.mp hx).1).1
+  have hC : R.card ^ 2 ≤ B.card * C.card :=
+    projection_count R B Prod.fst hB
+  have hf : ∀ z ∈ C, f z ∈ U := by
+    intro z hz
+    obtain ⟨hm, he⟩ := mem_filter.mp hz
+    obtain ⟨h₁, h₂⟩ := mem_product.mp hm
+    obtain ⟨h₁m, ha₁⟩ := mem_filter.mp h₁
+    obtain ⟨h₂m, ha₂⟩ := mem_filter.mp h₂
+    change (z.1.2, z.2.2) ∈ U
+    refine mem_filter.mpr ⟨mem_product.mpr
+      ⟨(mem_product.mp h₁m).2, (mem_product.mp h₂m).2⟩, ?_⟩
+    change z.1.2 - z.2.2 ∈ D
+    apply mem_image.mpr
+    refine ⟨(z.1.1 + z.1.2, z.2.1 + z.2.2),
+      mem_product.mpr ⟨ha₁, ha₂⟩, ?_⟩
+    change z.1.1 + z.1.2 - (z.2.1 + z.2.2) = z.1.2 - z.2.2
+    omega
+  have hQ : C.card ^ 2 ≤ U.card * Q.card :=
+    projection_count C U f hf
+  let g : (((ℤ × ℤ) × (ℤ × ℤ)) × ((ℤ × ℤ) × (ℤ × ℤ))) →
+      (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) :=
+    fun z =>
+      ((z.1.1.1, z.2.1.1),
+       (z.1.1.1 + z.1.1.2, z.2.1.1 + z.2.1.2),
+       (z.1.2.1 + z.1.2.2, z.2.2.1 + z.2.2.2))
+  have hg : (↑Q : Set (((ℤ × ℤ) × (ℤ × ℤ)) ×
+      ((ℤ × ℤ) × (ℤ × ℤ)))).MapsTo g ↑W := by
+    intro z hz
+    change z ∈ Q at hz
+    change g z ∈ W
+    simp only [Q, C, R, f, mem_filter, mem_product, Prod.mk.injEq] at hz
+    simp only [W, g, mem_filter, mem_product]
+    rcases hz with ⟨⟨⟨⟨⟨hb₁, _⟩, ha₁⟩, ⟨⟨_, _⟩, ha₂⟩⟩, he₁⟩,
+      ⟨⟨⟨hb₂, _⟩, ha₃⟩, ⟨⟨_, _⟩, ha₄⟩⟩, he₂⟩⟩, ht₁, ht₂⟩
+    exact ⟨⟨⟨hb₁, hb₂⟩, ⟨ha₁, ha₃⟩, ha₂, ha₄⟩,
+      by omega, by omega⟩
+  have hgi : (↑Q : Set (((ℤ × ℤ) × (ℤ × ℤ)) ×
+      ((ℤ × ℤ) × (ℤ × ℤ)))).InjOn g := by
+    rintro ⟨⟨⟨a,b⟩,⟨c,d⟩⟩,⟨⟨e,f'⟩,⟨h,i⟩⟩⟩ hx
+      ⟨⟨⟨a',b'⟩,⟨c',d'⟩⟩,⟨⟨e',f''⟩,⟨h',i'⟩⟩⟩ hy he
+    change _ ∈ Q at hx hy
+    simp only [Q, C, f, mem_filter, mem_product, Prod.mk.injEq] at hx hy
+    simp only [g, Prod.mk.injEq] at he ⊢
+    omega
+  have hW : Q.card ≤ W.card := card_le_card_of_injOn g hg hgi
+  calc
+    R.card ^ 4 = (R.card ^ 2) ^ 2 := by ring
+    _ ≤ (B.card * C.card) ^ 2 := Nat.pow_le_pow_left hC 2
+    _ = B.card ^ 2 * C.card ^ 2 := by ring
+    _ ≤ B.card ^ 2 * (U.card * Q.card) := Nat.mul_le_mul_left _ hQ
+    _ ≤ B.card ^ 2 * (U.card * W.card) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hW)
+    _ = _ := by ring
+
 end Erdos423Draft
