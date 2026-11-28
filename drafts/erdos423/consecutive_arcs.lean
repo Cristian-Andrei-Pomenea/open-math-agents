@@ -34,7 +34,7 @@ theorem consecutive_count_lower {α : Type*} [LinearOrder α] (S : Finset α) :
     let T := S.erase m
     have hex (a : T) : ∃ c, (a.val, c) ∈ consecutivePairs S := by
       exact next_point_exists (mem_of_mem_erase a.property) hm
-        (lt_max'_of_mem_erase_max' a.property)
+        (lt_max'_of_mem_erase_max' S hS a.property)
     let f : T → α × α := fun a => (a.val, Classical.choose (hex a))
     have hmap : ∀ a : T, f a ∈ consecutivePairs S :=
       fun a => Classical.choose_spec (hex a)
@@ -57,7 +57,7 @@ theorem consecutive_interiors_disjoint {α : Type*} [LinearOrder α]
     (h₁ : (a,b) ∈ consecutivePairs S) (h₂ : (c,d) ∈ consecutivePairs S)
     (hne : (a,b) ≠ (c,d)) :
     b ≤ c ∨ d ≤ a := by
-  simp only [consecutivePairs, mem_filter, mem_product] at h₁ h₂
+  simp only [consecutivePairs, product_eq_sprod, mem_filter, mem_product] at h₁ h₂
   rcases h₁ with ⟨⟨ha,hb⟩, hab, hgap₁⟩
   rcases h₂ with ⟨⟨hc,hd⟩, hcd, hgap₂⟩
   rcases lt_trichotomy a c with hac | heq | hca
