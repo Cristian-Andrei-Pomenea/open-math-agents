@@ -61,6 +61,7 @@ theorem curveVertices_card (a : ℕ → ℝ) (N : ℕ)
   unfold curveVertices
   apply card_image_of_injOn
   intro x hx y hy he
+  change x 0 = y 0 at he
   have hx' := (mem_filter.mp hx).2
   have hy' := (mem_filter.mp hy).2
   change (l.1 : ℝ) ≤ x 0 ∧ x 0 ≤ (l.1 : ℝ) + N ∧
