@@ -104,7 +104,7 @@ theorem graphArc_path (f : ℝ → ℝ) {l r : ℝ} (hlr : l < r)
       exact planePoint_coords z
     · rintro ⟨t,rfl⟩
       change planePoint (arcAbscissa l r t) (f (arcAbscissa l r t)) ∈ graphArc f l r
-      simp only [graphArc, mem_setOf_eq, planePoint_zero, planePoint_one]
-      exact ⟨(arcAbscissa_mem hlr.le t).1,(arcAbscissa_mem hlr.le t).2,rfl⟩
+      simp only [graphArc, mem_ofPred_eq, planePoint_zero, planePoint_one]
+      exact ⟨(arcAbscissa_mem hlr.le t).1,(arcAbscissa_mem hlr.le t).2,True.intro⟩
 
 end Erdos423Draft
