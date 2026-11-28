@@ -1,0 +1,57 @@
+name: Erdős 423 draft verification
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - oma/erdos423-popular-counting
+    paths:
+      - 'drafts/erdos423/**'
+      - '.github/workflows/erdos423-drafts.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erdos423-drafts
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned formal-conjectures
+        run: |
+          mkdir -p .oma
+          git init .oma/formal-conjectures
+          git -C .oma/formal-conjectures remote add origin https://github.com/google-deepmind/formal-conjectures.git
+          git -C .oma/formal-conjectures fetch --depth 1 origin 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+          git -C .oma/formal-conjectures checkout --detach FETCH_HEAD
+      - name: Install Lean toolchain and retrieve Mathlib cache
+        working-directory: .oma/formal-conjectures
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake exe cache get
+      - name: Check independent drafts
+        working-directory: .oma/formal-conjectures
+        run: |
+          rc=0
+          for source in "$GITHUB_WORKSPACE"/drafts/erdos423/*.lean; do
+            echo "::group::$(basename "$source")"
+            if timeout 300 lake env lean "$source"; then
+              echo "PASS: $(basename "$source")"
+            else
+              echo "FAIL: $(basename "$source")"
+              rc=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$rc"
+      - name: Official reduction check
+        if: always()
+        run: |
+          bash tools/check.sh reductions/Erdos423.erdos_423.variants.upper_bound.R1.H1.R1.lean
