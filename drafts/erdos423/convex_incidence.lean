@@ -109,8 +109,8 @@ theorem translated_incidence_lower (p : ℕ → ℤ) (N : ℕ)
   · intro z hz
     change z ∈ (range N).product R at hz
     change f z ∈ I
-    simp only [R, mem_product, mem_filter, mem_range] at hz
-    simp only [I, L, V, f, mem_product, mem_filter, mem_range]
+    simp only [R, product_eq_sprod, mem_product, mem_filter, mem_range] at hz
+    simp only [I, L, V, f, product_eq_sprod, mem_product, mem_filter, mem_range]
     obtain ⟨hs, ⟨hi, hb⟩, ht⟩ := hz
     refine ⟨⟨⟨hs, ht⟩, by omega, hb⟩, by omega, by omega, ?_⟩
     rw [show z.2.1 + z.1 - z.1 = z.2.1 by omega]
@@ -134,7 +134,10 @@ theorem cubic_tail_algebra (N b k q X : ℝ)
   by_cases hs : N * k * q ≤ 32 * N * b
   · have hsmall : k * q ≤ 32 * b := by
       apply le_of_mul_le_mul_left _ hN
-      convert hs using 1 <;> ring
+      calc
+        N * (k * q) = N * k * q := by ring
+        _ ≤ 32 * N * b := hs
+        _ = N * (32 * b) := by ring
     have hkk : k * k ≤ N * b := mul_le_mul hkN hkb hk0 hN.le
     calc
       k^3 * q = (k * k) * (k * q) := by ring
